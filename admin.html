@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progres Pemberkasan · Himasurya 2022</title>
+<style>
+  :root{--bg:#f0fdf4;--card:#fff;--ink:#14532d;--muted:#4b6b57;--brand:#15803d;--brand-dark:#14532d;--ok:#22c55e;--line:#bbf7d0;--soft:#dcfce7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#14532d,#15803d 60%,#65a30d);color:#fff;padding:26px 24px 40px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+  main{max-width:1100px;margin:-24px auto 40px;padding:0 16px}
+  .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.06);margin-bottom:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .stat{border-left:4px solid var(--brand);padding-left:12px}
+  .stat b{display:block;font-size:26px}
+  .stat span{color:var(--muted);font-size:13px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  input,select,button{font:inherit}
+  input,select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  input[type=search]{flex:1;min-width:200px}
+  button{padding:9px 14px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}
+  button.ghost{background:var(--soft);color:var(--brand-dark)}
+  button.wa{background:#25d366}
+  button:disabled{opacity:.5;cursor:default}
+  .hidden{display:none !important}
+  .muted{color:var(--muted);font-size:13px;margin-top:8px}
+  .list{display:grid;gap:10px;margin-top:14px}
+  .person{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .person h3{margin:0;font-size:16px}
+  .person small{color:var(--muted)}
+  .bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .4s}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;margin-left:6px}
+  .LENGKAP{background:#dcfce7;color:#166534}
+  .PROSES{background:#fef3c7;color:#92400e}
+  .BELUM{background:#fee2e2;color:#991b1b}
+  details summary{cursor:pointer;color:var(--brand);font-size:13px;margin-top:8px}
+  .rinci{list-style:none;padding:0;margin:6px 0 0;font-size:13px;line-height:1.8}
+  .aksi{display:flex;gap:6px;flex-wrap:wrap}
+  .docs{display:grid;gap:8px;margin:12px 0}
+  .doc{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;font-size:14px}
+  .doc input{width:18px;height:18px;accent-color:var(--ok);padding:0}
+  .doc.on{background:var(--soft);border-color:#86efac}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid2 label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal.show{display:flex}
+  .sheet{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+  .final{margin-top:8px;padding:12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:14px}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}.person{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Monitoring Pemberkasan Lulusan</h1>
+  <p>Himasurya PKN STAN 2022 </p>
+</header>
+
+<main>
+  <!-- Statistik -->
+  <section class="card stats">
+    <div class="stat"><b id="s-total">0</b><span>Total lulusan</span></div>
+    <div class="stat" style="border-color:var(--ok)"><b id="s-lengkap">0</b><span>Berkas lengkap</span></div>
+    <div class="stat" style="border-color:#f59e0b"><b id="s-proses">0</b><span>Sedang proses</span></div>
+    <div class="stat" style="border-color:#dc2626"><b id="s-belum">0</b><span>Belum mulai</span></div>
+  </section>
+
+  <!-- Toolbar -->
+  <section class="card">
+    <div class="toolbar">
+      <input id="cari" type="search" placeholder="🔍 Cari nama..." oninput="render()">
+      <select id="filter" onchange="render()">
+        <option value="ALL">Semua status</option>
+        <option value="LENGKAP">Lengkap</option>
+        <option value="PROSES">Proses</option>
+        <option value="BELUM MULAI">Belum mulai</option>
+      </select>
+      <button class="ghost" onclick="muat()">↻ Refresh</button>
+      <button id="btn-tambah" class="hidden" onclick="bukaForm()">+ Tambah lulusan</button>
+      <button id="btn-admin" class="ghost" onclick="toggleAdmin()">Login Admin</button>
+    </div>
+
+    <!-- Login admin (hanya muncul saat diklik) -->
+    <div id="login" class="hidden" style="margin-top:12px">
+      <div class="toolbar">
+        <input id="t-input" type="password" placeholder="Token admin" style="flex:1">
+        <button onclick="simpanToken()">Masuk</button>
+      </div>
+    </div>
+
+    <div id="status" class="muted"></div>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+
+<!-- Modal form (admin) -->
+<div id="modal" class="modal">
+  <div class="sheet">
+    <h2 style="margin-top:0">Data Lulusan</h2>
+    <div class="grid2">
+      <label>NIM<input id="f-nim"></label>
+      <label>Nama lengkap<input id="f-nama"></label>
+      <label>Email<input id="f-email" type="email"></label>
+      <label>No. WhatsApp<input id="f-wa" placeholder="08xxxxxxxxxx"></label>
+      <label style="grid-column:1/-1">Lokasi saat ini<input id="f-lokasi"></label>
+    </div>
+    <h3 style="margin:18px 0 0">Verifikasi dokumen</h3>
+    <div id="docs" class="docs"></div>
+    <div id="final" class="final"></div>
+    <div class="actions">
+      <button class="ghost" onclick="tutupForm()">Batal</button>
+      <button id="btn-simpan" onclick="simpan()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== KONFIGURASI =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyO8x1tSSt2XS7JZMY-SR6OSGQO8e4Imu4MjQVg99-gRZIDQtxKnAFcI31vSz9Gk2RD/exec';
+const DOKUMEN = [
+  'Pas Foto','Daftar Riwayat Hidup','SKCK',
+  'Surat Keterangan Sehat Jasmani & Rohani','Surat Bebas NAPZA','Surat Pernyataan 5 Poin',
+  'Surat Bebas HIV/AIDS','Surat Pernyataan Kesanggupan Ikatan Dinas','Surat Lamaran',
+  'Formulir Deklarasi Benturan Kepentingan'
+];
+
+// ===== STATE =====
+let semua = [];
+const $ = s => document.querySelector(s);
+const token = () => localStorage.getItem('himasurya_token') || '';
+const isAdmin = () => !!token();
+
+// ===== API =====
+async function apiGet(params) {
+  const r = await fetch(`${API_URL}?${new URLSearchParams(params)}`);
+  return r.json();
+}
+async function apiPost(body) {
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...body, token: token() })
+  });
+  return r.json();
+}
+
+// ===== LOAD =====
+async function muat() {
+  $('#status').textContent = 'Memuat data...';
+  try {
+    const res = isAdmin() ? await apiGet({ token: token() }) : await apiGet({});
+
+    if (!res.ok) {
+      if (isAdmin() && res.error === 'Token tidak valid') {
+        localStorage.removeItem('himasurya_token');
+        toast('Token salah. Silakan masukkan ulang.');
+        bukaLogin();
+      } else {
+        toast(res.error);
+      }
+      $('#status').textContent = '';
+      return;
+    }
+
+    semua = res.data.map(row => isAdmin() ? mapAdmin(row) : mapPublik(row));
+    $('#status').textContent = `Terakhir dimuat: ${new Date().toLocaleTimeString('id-ID')}`;
+    updateTombol();
+    render();
+  } catch (e) {
+    toast('Gagal memuat data. Periksa koneksi internet.');
+    $('#status').textContent = '';
+  }
+}
+
+function mapAdmin(row) {
+  return {
+    nim: String(row['NIM']),
+    nama: row['Nama'],
+    email: row['Email'] || '',
+    wa: row['No. WA'] ? String(row['No. WA']) : '',
+    lokasi: row['Lokasi'] || '',
+    dokumen: Object.fromEntries(DOKUMEN.map(d => [d, row[d] === true])),
+    jumlah: Number(row['Jumlah Terkumpul']) || 0,
+    status: row['Status'] || 'BELUM MULAI'
+  };
+}
+
+function mapPublik(row) {
+  return {
+    nim: '', nama: row.nama, email: '', wa: '', lokasi: '',
+    dokumen: row.dokumen,
+    jumlah: row.jumlah,
+    status: row.status
+  };
+}
+
+// ===== TOMBOL & LOGIN =====
+function updateTombol() {
+  $('#btn-tambah').classList.toggle('hidden', !isAdmin());
+  $('#btn-admin').textContent = isAdmin() ? 'Logout Admin' : 'Login Admin';
+}
+
+function toggleAdmin() {
+  if (isAdmin()) {
+    if (confirm('Keluar dari mode admin?')) {
+      localStorage.removeItem('himasurya_token');
+      $('#login').classList.add('hidden');
+      muat();
+    }
+  } else {
+    bukaLogin();
+  }
+}
+
+function bukaLogin() {
+  $('#login').classList.remove('hidden');
+  $('#t-input').value = '';
+  $('#t-input').focus();
+}
+
+function simpanToken() {
+  const t = $('#t-input').value.trim();
+  if (!t) return toast('Token tidak boleh kosong');
+  localStorage.setItem('himasurya_token', t);
+  $('#login').classList.add('hidden');
+  muat();
+}
+
+// ===== RENDER =====
+function render() {
+  const q = $('#cari').value.toLowerCase();
+  const f = $('#filter').value;
+
+  $('#s-total').textContent = semua.length;
+  $('#s-lengkap').textContent = semua.filter(p => p.status === 'LENGKAP').length;
+  $('#s-proses').textContent = semua.filter(p => p.status === 'PROSES').length;
+  $('#s-belum').textContent = semua.filter(p => p.status === 'BELUM MULAI').length;
+
+  const hasil = semua
+    .filter(p => (f === 'ALL' || p.status === f) &&
+                 `${p.nama} ${p.nim} ${p.lokasi}`.toLowerCase().includes(q))
+    .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+
+  $('#list').innerHTML = hasil.length
+    ? hasil.map(kartu).join('')
+    : '<div class="empty">Belum ada data yang cocok.</div>';
+}
+
+function kartu(p) {
+  const pct = Math.round(p.jumlah / DOKUMEN.length * 100);
+  const cls = p.status === 'LENGKAP' ? 'LENGKAP' : p.status === 'PROSES' ? 'PROSES' : 'BELUM';
+  const info = isAdmin() ? `${esc(p.nim)} · ${esc(p.lokasi || '-')}` : '';
+
+  const rincian = `
+    <details>
+      <summary>Lihat rincian dokumen</summary>
+      <ul class="rinci">
+        ${DOKUMEN.map(d => `<li>${p.dokumen[d] ? '✅' : '⬜'} ${esc(d)}</li>`).join('')}
+      </ul>
+    </details>`;
+
+  const aksi = isAdmin() ? `
+    <div class="aksi">
+      <button class="ghost" onclick="bukaForm('${esc(p.nim)}')">✏️ Edit</button>
+      ${(p.status !== 'LENGKAP' && p.wa)
+        ? `<button class="wa" onclick="kirimWA('${esc(p.nim)}')">💬 WA</button>` : ''}
+    </div>` : '';
+
+  return `
+  <div class="person">
+    <div>
+      <h3>${esc(p.nama)}<span class="badge ${cls}">${p.status}</span></h3>
+      ${info ? `<small>${info}</small>` : ''}
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <small>${p.jumlah}/${DOKUMEN.length} dokumen (${pct}%)</small>
+      ${rincian}
+    </div>
+    ${aksi}
+  </div>`;
+}
+
+// ===== FORM ADMIN =====
+function bukaForm(nim = null) {
+  if (!isAdmin()) return bukaLogin();
+  const p = nim
+    ? semua.find(x => x.nim === nim)
+    : { nim: '', nama: '', email: '', wa: '', lokasi: '', dokumen: {} };
+
+  $('#f-nim').value = p.nim;
+  $('#f-nim').disabled = !!nim;
+  $('#f-nama').value = p.nama;
+  $('#f-email').value = p.email;
+  $('#f-wa').value = p.wa;
+  $('#f-lokasi').value = p.lokasi;
+
+  $('#docs').innerHTML = DOKUMEN.map((d, i) => `
+    <label class="doc ${p.dokumen[d] ? 'on' : ''}" id="d${i}">
+      <input type="checkbox" ${p.dokumen[d] ? 'checked' : ''} onchange="toggleDoc(${i})">
+      ${d}
+    </label>`).join('');
+
+  hitungFinal();
+  $('#modal').classList.add('show');
+}
+
+function toggleDoc(i) {
+  const cb = document.querySelector(`#d${i} input`);
+  document.getElementById('d' + i).classList.toggle('on', cb.checked);
+  hitungFinal();
+}
+
+function hitungFinal() {
+  const n = document.querySelectorAll('#docs input:checked').length;
+  $('#final').innerHTML = `<b>${n}/${DOKUMEN.length} dokumen terkumpul</b><br>` +
+    (n === DOKUMEN.length ? '✅ <b>Seluruh dokumen sudah terkumpul.</b>' : '⏳ Belum lengkap.');
+}
+
+function tutupForm() { $('#modal').classList.remove('show'); }
+
+async function simpan() {
+  const dokumen = Object.fromEntries(
+    DOKUMEN.map((d, i) => [d, document.querySelector(`#d${i} input`).checked])
+  );
+  const record = {
+    nim: $('#f-nim').value.trim(),
+    nama: $('#f-nama').value.trim(),
+    email: $('#f-email').value.trim(),
+    wa: $('#f-wa').value.trim(),
+    lokasi: $('#f-lokasi').value.trim(),
+    dokumen
+  };
+  if (!record.nim || !record.nama) return toast('NIM dan nama wajib diisi');
+
+  $('#btn-simpan').disabled = true;
+  try {
+    const res = await apiPost({ action: 'save', record });
+    if (!res.ok) return toast(res.error);
+    tutupForm();
+    toast(`Tersimpan · status: ${res.status}`);
+    await muat();
+  } catch (e) {
+    toast('Gagal menyimpan. Coba lagi.');
+  } finally {
+    $('#btn-simpan').disabled = false;
+  }
+}
+
+// ===== WA (admin) =====
+function kirimWA(nim) {
+  if (!isAdmin()) return;
+  const p = semua.find(x => x.nim === nim);
+  const belum = DOKUMEN.filter(d => !p.dokumen[d]);
+  const pesan =
+`Halo ${p.nama}, permisi ya.. ingin mengingatkan terkait pemberkasan.
+
+Mohon segera melengkapi pemberkasan saudara/i. Dokumen yang belum terkumpul:
+${belum.map(d => '- ' + d).join('\n')}
+
+Terima kasih 😇🙏`;
+  let no = p.wa.replace(/\D/g, '');
+  if (no.startsWith('0')) no = '62' + no.slice(1);
+  window.open(`https://wa.me/${no}?text=${encodeURIComponent(pesan)}`, '_blank');
+}
+
+// ===== UTIL =====
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = 'none', 2800);
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') tutupForm(); });
+
+muat();
+</script>
+</body>
+</html>
