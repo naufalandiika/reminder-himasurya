@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemberkasan Lulusan · Himasurya 2022</title>
+<style>
+  :root{--bg:#f0fdf4;--card:#fff;--ink:#14532d;--muted:#4b6b57;--brand:#15803d;--brand-dark:#14532d;--ok:#22c55e;--line:#bbf7d0;--soft:#dcfce7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1e2a3a}
+  header{background:linear-gradient(120deg,#14532d,#15803d 60%,#65a30d);color:#fff;padding:26px 24px 40px;text-align:center}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;opacity:.85;font-size:14px}
+  main{max-width:720px;margin:-24px auto 40px;padding:0 14px}
+  .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.06);margin-bottom:16px}
+  h2{font-size:18px;margin:0 0 10px}
+  p.info{font-size:14px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+  input{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  button{font:inherit;padding:11px 16px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer;width:100%}
+  button.ghost{background:var(--soft);color:var(--brand-dark)}
+  button:disabled{opacity:.5}
+  .hidden{display:none}
+  .bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .3s}
+  .doc{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px}
+  .doc input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
+  .doc.on{background:var(--soft);border-color:#86efac}
+  .lengkap{display:none;background:#dcfce7;color:#166534;padding:10px 12px;border-radius:10px;font-size:14px;margin:10px 0}
+  .rs{padding:12px 0;border-bottom:1px solid var(--line)}
+  .rs:last-child{border-bottom:0}
+  .rs b{display:block}
+  .rs small{color:var(--muted);line-height:1.6}
+  .keluar{margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pemberkasan Lulusan</h1>
+  <p>Himasurya PKN STAN 2022 </p>
+</header>
+
+<main>
+  <!-- Masuk -->
+  <section class="card" id="sec-masuk">
+    <h2>Masuk</h2>
+    <p class="info">Isi NIM dan nama sesuai data pendaftaran. Jika Anda belum terdaftar, isi saja lalu lanjutkan. </p>
+    <label>NIM<input id="nim" inputmode="numeric"></label>
+    <label>Nama lengkap<input id="nama"></label>
+    <button onclick="masuk()">Lanjut</button>
+  </section>
+
+  <!-- Data dan checklist lulusan -->
+  <section class="card hidden" id="sec-data">
+    <h2>Halo, <span id="v-nama"></span></h2>
+    <p class="info">Centang dokumen yang sudah Anda siapkan, lalu klik Simpan.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="ringkas" class="info"></div>
+
+    <div id="docs" style="margin-top:12px"></div>
+    <div id="lengkap" class="lengkap">✅ Semua dokumen sudah lengkap, silahkan konfirmasi pengumpulan ke koordinator.</div>
+
+    <h2 style="margin-top:18px">Kontak</h2>
+    <label>Email<input id="email" type="email"></label>
+    <label>No. WhatsApp<input id="wa" placeholder="08xxxxxxxxxx"></label>
+    <label>Lokasi saat ini<input id="lokasi" placeholder="Kota / kecamatan"></label>
+    <button id="btn-simpan" onclick="simpanSaya()">Simpan</button>
+    <button class="ghost keluar" onclick="keluar()">Keluar</button>
+  </section>
+
+  <!-- Tempat cek kesehatan -->
+  <section class="card">
+    <h2>Informasi Lokasi Cek Kesehatan Surabaya dan Sekitarnya</h2>
+    <p class="info">Mohon hubungi kembali untuk memastikan layanan surat keterangan sehat, tes NAPZA, dan tes HIV tersedia, serta tanyakan format surat yang dibutuhkan instansi tujuan.</p>
+
+    <div class="rs"><b>RSUD Husada Prima Surabaya</b>
+      <small>Jl. Karang Tembok No.39, Pegirian
+        <br>Biaya: 
+        <br>1. Tes Jasmani dan Rohani + NAPZA 6 Seri + Konsultasi Dokter = Rp540.000</small></div>
+    <div class="rs"><b>RS Bhayangkara Surabaya</b>
+      <small>Jl. Ahmad Yani No.116, Ketintang
+        <br> Biaya: 
+        <br>1. Surat Sehat Jasmani = Rp47.000
+        <br>2. Tes Rohani (MMPI) = Rp330.000
+        <br>3. NAPZA 6 Parameter = Rp185.000</small></div>
+    <div class="rs"><b>RS Bhayangkara Porong Sidoarjo</b>
+      <small>Jl. Raya Porong No.1, Porong, Kec. Porong
+        <br> Biaya: 
+        <br>1. Surat Sehat = Rp45.000
+        <br>2. Pemeriksaan Narkoba 1 Parameter = Rp55.000
+        <br>3. Pemeriksaan Narkoba 2-5 Parameter = Rp105.000
+        <br>4. Pemeriksaan Narkoba 6 Parameter = Rp130.000
+        <br>5. Pemeriksaan HIV = Rp100.000</small></div>
+    <div class="rs"><b>RSUD R.T. Notopuro Sidoarjo</b>
+      <small>Jl. Mojopahit No.667, Sidowayah
+        <br> Biaya: 
+        <br>1. Tes Jasmani dan Rohani + NAPZA 5 Parameter = Rp465.000
+        <br>2. Tes Jasmani dan Rohani + NAPZA 6 Parameter = Rp501.000
+        <br>3. Tes Bebas HIV/AIDS = Rp245.000</small></div>
+     <div class="rs"><b>Puskesmas Sidodadi Sidoarjo</b>
+      <small>Jl. Sidodadi, RT.006/RW.003, Sudo, Sidodadi
+        <br> Biaya: 
+        <br>1. Tes Jasmani dan Rohani + NAPZA 6 Parameter = Rp125.000</small></div> 
+    <div class="rs"><b>RSUD dr. Mohamad Soewandhie Surabaya</b>
+      <small>Jl. Tambakrejo No. 45–47, Surabaya
+        <br> Biaya: 
+        <br>1. Tes Jasmani dan Rohani + NAPZA 5 Parameter = Rp412.500
+        <br>2. Tes Jasmani dan Rohani + NAPZA 6 Parameter = Rp520.000
+        <br>3. Tes Bebas HIV/AIDS = Rp253.000</small></div>   
+    <div class="rs"><b>RSUD Haji Provinsi Jawa Timur</b>
+      <small>Jl. Manyar Kertoadi No.1, Klampis Ngasem
+        <br> Biaya: 
+        <br>1. MMPI, Napza, Surat Keterangan Sehat, dan Bebas HIV = Estimasi Rp550.000</small></div>
+    <div class="rs"><b>RSD Prof. dr. Moeljono Provinsi Jawa Timur / RS Menur</b>
+      <small>Jl. Raya Menur No.120, Kertajaya
+        <br> Biaya: 
+        <br>1. Surat Sehat Jasmani dan Rohani = Rp330.000
+        <br>2. Napza 6 Parameter = Rp250.000 
+        <br>3. Napza 5 Parameter = Rp240.000
+        <br>4. Napza 4 Parameter = Rp230.000
+        <br>5. Tes HIV = Rp120.000</small></div>
+    <div class="rs"><b>RS Unair Surabaya</b>
+      <small>Jl. Dharmahusada Permai, Mulyorejo
+        <br> Biaya: 
+        <br>1. Paket A (Fisik, Radiologi & Lab, Psikologi, Wawancara, Napza 6 Parameter) = Rp1.965.000
+        <br>2. Paket B (Fisik,  Psikologi, Wawancara, Napza 6 Parameter) = Rp1.235.000
+        <br>3. Paket C (Fisik, Psikologi, Wawancara) = Rp865.000</small></div>
+    <div class="rs"><b>RSUD Ibnu Sina Gresik</b>
+      <small>Jl. Dr. Wahidin Sudirohusodo No.243B, Kembangan
+        <br> Biaya: 
+        <br>1. Pemeriksaan Dokter MCU = Rp65.000
+        <br>2. Paket Pemeriksaan Kesehatan Jiwa (MMPI-2 & Wawancara) = Rp350.000
+        <br>3. Narkoba 6 Parameter = Rp250.000
+        <br>4. Anti HIV Stick = Rp97.000</small></div>
+    <div class="rs"><b>...</b>
+      <small>Mohon hubungi admin apabila memiliki informasi terkait lokasi cek kesehatan di Surabaya dan Sekitarnya</small></div>
+  </section>
+</main>
+
+<script>
+// ===== KONFIGURASI =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyO8x1tSSt2XS7JZMY-SR6OSGQO8e4Imu4MjQVg99-gRZIDQtxKnAFcI31vSz9Gk2RD/exec';
+const DOKUMEN = [
+  'Pas Foto','Daftar Riwayat Hidup','SKCK',
+  'Surat Keterangan Sehat Jasmani & Rohani','Surat Bebas NAPZA','Surat Pernyataan 5 Poin',
+  'Surat Bebas HIV/AIDS','Surat Pernyataan Kesanggupan Ikatan Dinas','Surat Lamaran',
+  'Formulir Deklarasi Benturan Kepentingan'
+];
+const $ = s => document.querySelector(s);
+let saya = null;
+
+// ===== MASUK =====
+async function ambil(nim, nama) {
+  const r = await fetch(`${API_URL}?nim=${encodeURIComponent(nim)}&nama=${encodeURIComponent(nama)}`);
+  return r.json();
+}
+
+async function masuk() {
+  const nim = $('#nim').value.trim();
+  const nama = $('#nama').value.trim();
+  if (!nim || !nama) return alert('Isi NIM dan nama lengkap.');
+
+  try {
+    const res = await ambil(nim, nama);
+    if (res.ok) {
+      saya = res.data;
+    } else if (res.kode === 'BELUM_ADA') {
+      // Lulusan baru: buat data kosong, lalu disimpan lewat tombol Simpan
+      saya = { nim, nama, email: '', wa: '', lokasi: '', dokumen: {}, jumlah: 0 };
+    } else {
+      return alert(res.error);
+    }
+    localStorage.setItem('nim', nim);
+    localStorage.setItem('nama', nama);
+    tampilkan();
+  } catch (e) {
+    alert('Gagal terhubung. Periksa koneksi internet Anda.');
+  }
+}
+
+function keluar() {
+  localStorage.removeItem('nim');
+  localStorage.removeItem('nama');
+  location.reload();
+}
+
+// ===== TAMPILAN =====
+function tampilkan() {
+  $('#sec-masuk').classList.add('hidden');
+  $('#sec-data').classList.remove('hidden');
+  $('#v-nama').textContent = saya.nama;
+  $('#email').value = saya.email || '';
+  $('#wa').value = saya.wa || '';
+  $('#lokasi').value = saya.lokasi || '';
+
+  $('#docs').innerHTML = DOKUMEN.map((d, i) => `
+    <label class="doc ${saya.dokumen[d] ? 'on' : ''}">
+      <input type="checkbox" id="d${i}" ${saya.dokumen[d] ? 'checked' : ''} onchange="hitung()">
+      ${d}
+    </label>`).join('');
+  hitung();
+}
+
+function hitung() {
+  const cb = [...document.querySelectorAll('#docs input')];
+  cb.forEach(c => c.parentElement.classList.toggle('on', c.checked));
+  const n = cb.filter(c => c.checked).length;
+  $('#bar').style.width = (n / DOKUMEN.length * 100) + '%';
+  $('#ringkas').textContent = `${n} dari ${DOKUMEN.length} dokumen sudah siap`;
+  $('#lengkap').style.display = n === DOKUMEN.length ? 'block' : 'none';
+}
+
+// ===== SIMPAN =====
+async function simpanSaya() {
+  const dokumen = {};
+  DOKUMEN.forEach((d, i) => dokumen[d] = document.getElementById('d' + i).checked);
+
+  const record = {
+    nim: saya.nim,
+    nama: saya.nama,
+    email: $('#email').value.trim(),
+    wa: $('#wa').value.trim(),
+    lokasi: $('#lokasi').value.trim(),
+    dokumen
+  };
+
+  $('#btn-simpan').disabled = true;
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'self', record })
+    }).then(r => r.json());
+
+    if (!r.ok) return alert(r.error);
+    alert('Data berhasil disimpan.');
+
+    const ulang = await ambil(saya.nim, saya.nama);
+    if (ulang.ok) { saya = ulang.data; tampilkan(); }
+  } catch (e) {
+    alert('Gagal menyimpan. Coba lagi.');
+  } finally {
+    $('#btn-simpan').disabled = false;
+  }
+}
+
+// ===== AUTO MASUK =====
+(async () => {
+  const nim = localStorage.getItem('nim');
+  const nama = localStorage.getItem('nama');
+  if (nim && nama) {
+    $('#nim').value = nim;
+    $('#nama').value = nama;
+    await masuk();
+  }
+})();
+</script>
+</body>
+</html>
